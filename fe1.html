@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indian News Summarizer 🇮🇳</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #f02424, #fad0c4, #f5bc1f44);
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    color: white;
+    background: linear-gradient(90deg, #faeb1e, #f8f7f8);
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.controls {
+    text-align: center;
+    margin: 20px;
+}
+
+select, button {
+    padding: 10px 20px;
+    border-radius: 25px;
+    border: none;
+    margin: 5px;
+    font-size: 16px;
+}
+
+button {
+    background: linear-gradient(45deg, #36d1dc, #5b86e5);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.news-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    width: 340px;
+    margin: 15px;
+    border-radius: 20px;
+    box-shadow: 0px 8px 25px rgba(0,0,0,0.2);
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+}
+
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 15px;
+}
+
+.card h3 {
+    color: #f5f538;
+    margin-bottom: 10px;
+}
+
+.summary {
+    font-size: 14px;
+    color: #333;
+}
+
+.summary li {
+    margin-bottom: 5px;
+}
+
+.read-more {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 15px;
+    background: linear-gradient(90deg, #8eeffa, #141313);
+    color: white;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+📰 Indian News Summarization & Categorization 🇮🇳
+</header>
+
+<div class="controls">
+    <select id="category">
+        <option value="india">General</option>
+        <option value="sports">Sports</option>
+        <option value="technology">Technology</option>
+        <option value="business">Business</option>
+        <option value="entertainment">Entertainment</option>
+    </select>
+    <button onclick="loadNews()">Get News</button>
+</div>
+
+<div class="news-container" id="newsContainer"></div>
+
+<script>
+const rssFeeds = {
+    india: "https://api.rss2json.com/v1/api.json?rss_url=https://timesofindia.indiatimes.com/rssfeedstopstories.cms",
+    sports: "https://api.rss2json.com/v1/api.json?rss_url=https://timesofindia.indiatimes.com/rssfeeds/4719148.cms",
+    technology: "https://api.rss2json.com/v1/api.json?rss_url=https://timesofindia.indiatimes.com/rssfeeds/66949542.cms",
+    business: "https://api.rss2json.com/v1/api.json?rss_url=https://timesofindia.indiatimes.com/rssfeeds/1898055.cms",
+    entertainment: "https://api.rss2json.com/v1/api.json?rss_url=https://timesofindia.indiatimes.com/rssfeeds/1081479906.cms"
+};
+
+function summarizePoints(text) {
+    if (!text) return "";
+    
+    text = text.replace(/<[^>]*>?/gm, '');
+    let sentences = text.split(".");
+    let points = sentences.slice(0, 3);
+
+    let listItems = points.map(point => 
+        point.trim() ? `<li>${point.trim()}.</li>` : ""
+    ).join("");
+
+    return `<ul class="summary">${listItems}</ul>`;
+}
+
+async function loadNews() {
+    const category = document.getElementById("category").value;
+    const response = await fetch(rssFeeds[category]);
+    const data = await response.json();
+
+    const container = document.getElementById("newsContainer");
+    container.innerHTML = "";
+
+    data.items.slice(0, 6).forEach(article => {
+
+        const summaryHTML = summarizePoints(article.description);
+        const image = article.thumbnail || "https://via.placeholder.com/340x200?text=Indian+News";
+
+        const card = `
+            <div class="card">
+                <img src="${image}" alt="News Image">
+                <div class="card-content">
+                    <h3>${article.title}</h3>
+                    ${summaryHTML}
+                    <a class="read-more" href="${article.link}" target="_blank">Read Full Article</a>
+                </div>
+            </div>
+        `;
+        container.innerHTML += card;
+    });
+}
+
+loadNews();
+</script>
+
+</body>
+</html>
